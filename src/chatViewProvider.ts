@@ -488,6 +488,9 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       conv.messages.push({ role: 'assistant', content: result.text || '(Réponse vide)' });
       conv.updatedAt = new Date().toISOString();
     } catch (err) {
+      if (this.abortController?.signal.aborted) {
+        return;
+      }
       const message = err instanceof Error ? err.message : String(err);
       const isRateLimit = message.includes('429') || message.includes('RESOURCE_EXHAUSTED');
       if (isRateLimit) {

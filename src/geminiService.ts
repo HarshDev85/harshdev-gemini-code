@@ -102,6 +102,8 @@ export async function runGeminiTurn(options: StreamOptions): Promise<TurnResult>
         thinking_level: effectiveThinking as 'minimal' | 'low' | 'medium' | 'high',
       },
       store: false,
+    }, {
+      fetch_options: { signal: options.signal },
     });
     const text = interaction.output_text ?? '';
     options.onDelta(text);
@@ -120,6 +122,8 @@ export async function runGeminiTurn(options: StreamOptions): Promise<TurnResult>
     },
     stream: true,
     store: false,
+  }, {
+    fetch_options: { signal: options.signal },
   });
 
   let fullText = '';
