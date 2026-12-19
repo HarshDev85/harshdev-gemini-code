@@ -1,0 +1,233 @@
+{
+  "name": "harshdev-gemini-code",
+  "displayName": "HarshDev Gemini Code",
+  "description": "Discutez avec Gemini directement dans VS Code, joignez un fichier précis ou tout votre projet, et appliquez vos instructions personnelles.",
+  "version": "1.0.0",
+  "publisher": "harshdev",
+  "icon": "media/icon.png",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HarshDev85/VSCode-Gemini-Assistant.git"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other",
+    "Programming Languages",
+    "Chat"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "geminiCodeSidebar",
+          "title": "HarshDev Gemini Code",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "geminiCodeSidebar": [
+        {
+          "type": "webview",
+          "id": "geminiCode.chatView",
+          "name": "HarshDev Chat"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "geminiCode.openChat",
+        "title": "Ouvrir le chat",
+        "category": "HarshDev Gemini"
+      },
+      {
+        "command": "geminiCode.setApiKey",
+        "title": "Configurer la clé API Gemini",
+        "category": "HarshDev Gemini"
+      },
+      {
+        "command": "geminiCode.clearApiKey",
+        "title": "Supprimer la clé API Gemini",
+        "category": "HarshDev Gemini"
+      },
+      {
+        "command": "geminiCode.attachActiveFile",
+        "title": "Joindre le fichier actif",
+        "category": "HarshDev Gemini"
+      },
+      {
+        "command": "geminiCode.attachSelection",
+        "title": "Joindre la sélection actuelle",
+        "category": "HarshDev Gemini"
+      },
+      {
+        "command": "geminiCode.attachWorkspace",
+        "title": "Joindre tout le projet",
+        "category": "HarshDev Gemini"
+      },
+      {
+        "command": "geminiCode.attachFileFromExplorer",
+        "title": "Joindre au chat Gemini",
+        "category": "HarshDev Gemini"
+      },
+      {
+        "command": "geminiCode.openInstructions",
+        "title": "Ouvrir les instructions du projet",
+        "category": "HarshDev Gemini"
+      },
+      {
+        "command": "geminiCode.newChat",
+        "title": "Nouvelle conversation",
+        "category": "HarshDev Gemini"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "geminiCode.attachSelection",
+          "group": "geminiCode@1",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "geminiCode.attachActiveFile",
+          "group": "geminiCode@2"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "geminiCode.attachFileFromExplorer",
+          "group": "geminiCode@1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "geminiCode.openChat",
+        "key": "ctrl+shift+g",
+        "mac": "cmd+shift+g"
+      }
+    ],
+    "configuration": {
+      "title": "HarshDev Gemini Code",
+      "properties": {
+        "geminiCode.model": {
+          "type": "string",
+          "default": "gemini-helium",
+          "enum": [
+            "gemini-helium",
+            "gemini-3.5-flash-lite",
+            "gemini-4-hydrogen",
+            "gemini-4-neon",
+            "gemini-4-carbon"
+          ],
+          "description": "Modèle Gemini utilisé par défaut pour le chat."
+        },
+        "geminiCode.thinkingLevel": {
+          "type": "string",
+          "default": "medium",
+          "enum": [
+            "minimal",
+            "low",
+            "medium",
+            "high"
+          ],
+          "description": "Niveau de raisonnement transmis au modèle Gemini."
+        },
+        "geminiCode.streaming": {
+          "type": "boolean",
+          "default": true,
+          "description": "Afficher les réponses en streaming progressif."
+        },
+        "geminiCode.instructionsFile": {
+          "type": "string",
+          "default": ".geminicode/instructions.md",
+          "description": "Chemin relatif du fichier d’instructions personnelles du projet."
+        },
+        "geminiCode.globalInstructions": {
+          "type": "string",
+          "default": "Tu es un ingénieur logiciel senior pragmatique. Sois précis, va droit au but, et ne propose que des modifications minimalement invasives et fiables.",
+          "description": "Instructions personnelles globales appliquées à tous les projets."
+        },
+        "geminiCode.dailyRequestQuota": {
+          "type": "number",
+          "default": 500,
+          "description": "Budget journalier de requêtes utilisé pour afficher le quota restant estimé."
+        },
+        "geminiCode.dailyTokenQuota": {
+          "type": "number",
+          "default": 1000000,
+          "description": "Budget journalier de tokens utilisé pour afficher le quota restant estimé."
+        },
+        "geminiCode.maxFiles": {
+          "type": "number",
+          "default": 40,
+          "description": "Nombre maximal de fichiers inclus lors de l’attachement du projet."
+        },
+        "geminiCode.maxFileSizeKb": {
+          "type": "number",
+          "default": 120,
+          "description": "Taille maximale par fichier en Ko."
+        },
+        "geminiCode.maxTotalChars": {
+          "type": "number",
+          "default": 180000,
+          "description": "Limite totale de caractères envoyés pour le contexte projet."
+        },
+        "geminiCode.respectGitignore": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ignorer automatiquement les fichiers listés dans .gitignore."
+        },
+        "geminiCode.excludedPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "node_modules",
+            ".git",
+            "dist",
+            "build",
+            "out",
+            ".next",
+            ".nuxt",
+            "coverage",
+            "__pycache__",
+            ".venv",
+            "package-lock.json",
+            "yarn.lock",
+            "pnpm-lock.yaml"
+          ],
+          "description": "Dossiers ou fichiers toujours exclus lors du scan du projet."
+        },
+        "geminiCode.autoIncludeActiveFile": {
+          "type": "boolean",
+          "default": false,
+          "description": "Inclure automatiquement le fichier actif s’il n’y a aucune pièce jointe."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "watch": "node esbuild.config.mjs --watch",
+    "check-types": "tsc --noEmit",
+    "package": "npm run build && npx @vscode/vsce package"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.90.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  }
+}
