@@ -10,6 +10,8 @@ import {
   openOrCreateInstructions,
   readInstructionsFile,
   readTextFileSafely,
+  resolveWorkspaceFile,
+  isWorkspaceFile,
   toRelativePath,
 } from './contextManager';
 import { type ChatTurn, runGeminiTurn } from './geminiService';
@@ -330,24 +332,24 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
   }
 
   private async openTargetDocument(filePath: string): Promise<vscode.TextEditor | null> {
-    const root = getWorkspaceRoot();
-    if (!filePath || !root) {
-      return vscode.window.activeTextEditor ?? null;
+    if (!filePath) {
+      const active = vscode.window.activeTextEditor;
+      if (active && isWorkspaceFile(active.document.uri)) return active;
+      vscode.window.showWarningMessage("Ouvrez un fichier appartenant au workspace.");
+      return null;
     }
-    const clean = filePath.replace(/^\.\//, '');
-    const uri = vscode.Uri.joinPath(root, clean);
+
+    const uri = resolveWorkspaceFile(filePath);
+    if (!uri) {
+      vscode.window.showWarningMessage("Chemin refusé : la cible doit être située dans le workspace.");
+      return null;
+    }
+
     try {
       const doc = await vscode.workspace.openTextDocument(uri);
       return vscode.window.showTextDocument(doc, vscode.ViewColumn.One);
     } catch {
-      const matches = await vscode.workspace.findFiles(`**/*${clean}`, '**/node_modules/**', 1);
-      if (matches.length > 0) {
-        const doc = await vscode.workspace.openTextDocument(matches[0]);
-        return vscode.window.showTextDocument(doc, vscode.ViewColumn.One);
-      }
-      vscode.window.showWarningMessage(
-        "Fichier introuvable : " + clean
-      );
+      vscode.window.showWarningMessage("Fichier introuvable : " + filePath);
       return null;
     }
   }

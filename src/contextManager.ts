@@ -34,6 +34,28 @@ export function toRelativePath(uri: vscode.Uri): string {
   return path.relative(root.fsPath, uri.fsPath).replace(/\\/g, '/');
 }
 
+export function resolveWorkspaceFile(filePath: string): vscode.Uri | null {
+  const root = getWorkspaceRoot();
+  if (!root || !filePath.trim()) return null;
+
+  const clean = filePath.trim().replace(/^\.\//, '').replace(/[\\/]+/g, path.sep);
+  if (path.isAbsolute(clean) || clean.split(path.sep).includes('..')) return null;
+
+  const resolved = path.resolve(root.fsPath, clean);
+  const relative = path.relative(root.fsPath, resolved);
+  if (relative.startsWith('..') || path.isAbsolute(relative)) return null;
+
+  return vscode.Uri.file(resolved);
+}
+
+export function isWorkspaceFile(uri: vscode.Uri): boolean {
+  const root = getWorkspaceRoot();
+  if (!root) return false;
+
+  const relative = path.relative(root.fsPath, uri.fsPath);
+  return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative);
+}
+
 export function isBinaryFile(filePath: string): boolean {
   const ext = path.extname(filePath).toLowerCase();
   return BINARY_EXTENSIONS.has(ext);
